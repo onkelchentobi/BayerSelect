@@ -12,11 +12,11 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--a)}
 label{color:var(--m);display:flex;gap:4px;align-items:center}
 #info{margin-left:auto;color:var(--m)}
 #grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--ts,180px),1fr));gap:8px;padding:12px;align-content:start}
-.t{position:relative;aspect-ratio:3/2;background:var(--p);border:2px solid transparent;border-radius:5px;overflow:hidden;cursor:pointer}
-.t canvas{width:100%;height:100%;object-fit:contain;display:block}
+.t{position:relative;height:var(--th,120px);background:var(--p);border:2px solid transparent;border-radius:5px;overflow:hidden;cursor:pointer}
+.t canvas,.t img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:block}.t img:not([src]){visibility:hidden}
 .t.sel{border-color:var(--a)}.t .s{position:absolute;left:6px;top:6px;width:18px;height:18px;border-radius:50%;border:2px solid #fffc;background:#0008;opacity:.5;z-index:2}.t:hover .s,.t.sel .s{opacity:1}.t.sel .s{background:var(--a)}.t.cur{outline:2px solid #fff;outline-offset:1px}
 .t.k{box-shadow:inset 0 0 0 2px #3fb950}.t.m{box-shadow:inset 0 0 0 2px #d9a441}
-.t.x canvas{opacity:.3}.t.err::after{content:var(--np,"keine Vorschau");position:absolute;inset:0;display:grid;place-items:center;color:var(--m);font-size:12px}
+.t.x canvas,.t.x img{opacity:.3}.t.err::after{content:var(--np,"keine Vorschau");position:absolute;inset:0;display:grid;place-items:center;color:var(--m);font-size:12px}
 .t .n{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;font-size:11px;background:#000b;display:flex;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden}
 .t .n i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 #empty{margin:auto;color:var(--m);text-align:center;padding:40px;grid-column:1/-1}
@@ -74,7 +74,6 @@ button,select{min-height:34px;padding:5px 10px;font-size:13px}
 <button id="cmp" title="Zwei Bilder nebeneinander (V)">Vergleich</button>
 <button id="dup" title="Doppelte und ähnliche Bilder finden">Duplikate</button>
 <button id="fa">Ordner (Alternative)</button><button id="fb">Einzelne Fotos wählen</button>
-<button id="dg">Diagnose</button>
 <button id="rotg" title="Ausgewählte Bilder drehen (R)">Drehen ↻</button>
 <button id="trash" title="Verschiebt nur, löscht nichts">Ausschuss in Papierkorb</button>
 <button id="rest">Wiederherstellen</button>
@@ -89,9 +88,9 @@ button,select{min-height:34px;padding:5px 10px;font-size:13px}
 <div id="dp"><div id="dpb"><b>Duplikate &amp; ähnliche Bilder</b><select id="dpm"><option value="s">Ähnliche Bilder</option><option value="x">Identische Dateien</option></select><select id="dps"><option value="4">streng</option><option value="8" selected>mittel</option><option value="14">locker</option></select><button id="dpg">Suchen</button><button id="dpa">Alle: Beste behalten</button><button id="dpc">Schließen</button><span id="dpi"></span></div><div id="dpl"></div></div>
 <script>
 const $=id=>document.getElementById(id),G=$('grid'),OV=$('ov'),PN=$('pn');
-const EN={'Ordner öffnen':'Open folder','Unterordner':'Subfolders','RAW+JPEG zusammen':'Group RAW+JPEG','Dateiname':'File name','Aufnahmedatum':'Capture date','Brennweite':'Focal length','Blende':'Aperture','Verschlusszeit':'Shutter speed','Bewertung':'Rating','umgekehrt':'reverse','Alle':'All','Unbewertet':'Unrated','Behalten':'Keep','Vielleicht':'Maybe','Ausschuss':'Reject','Ohne Ausschuss':'Without rejects','ab 3 Sterne':'3+ stars','Größe':'Size','Vergleich':'Compare','Zwei Bilder nebeneinander (V)':'Two images side by side (V)','Drehen ↻':'Rotate ↻','Ausgewählte Bilder drehen (R)':'Rotate selected images (R)','Ausschuss in Papierkorb':'Move rejects to trash','Verschiebt nur, löscht nichts':'Only moves, deletes nothing','Wiederherstellen':'Restore','Histogramm':'Histogram','Schärfe messen':'Measure sharpness','‹ Paar':'‹ Pair','Paar ›':'Pair ›','Zoomstufe (auch + und −)':'Zoom level (also + and −)','Einpassen':'Fit','Schließen':'Close','Metadaten durchsuchen …  (Taste / )':'Search metadata …  (key / )',
+const EN={'Ordner öffnen':'Open folder','Bewertungen konnten nicht gespeichert werden: ':'Ratings could not be saved: ','Unterordner':'Subfolders','RAW+JPEG zusammen':'Group RAW+JPEG','Dateiname':'File name','Aufnahmedatum':'Capture date','Brennweite':'Focal length','Blende':'Aperture','Verschlusszeit':'Shutter speed','Bewertung':'Rating','umgekehrt':'reverse','Alle':'All','Unbewertet':'Unrated','Behalten':'Keep','Vielleicht':'Maybe','Ausschuss':'Reject','Ohne Ausschuss':'Without rejects','ab 3 Sterne':'3+ stars','Größe':'Size','Vergleich':'Compare','Zwei Bilder nebeneinander (V)':'Two images side by side (V)','Drehen ↻':'Rotate ↻','Ausgewählte Bilder drehen (R)':'Rotate selected images (R)','Ausschuss in Papierkorb':'Move rejects to trash','Verschiebt nur, löscht nichts':'Only moves, deletes nothing','Wiederherstellen':'Restore','Histogramm':'Histogram','Schärfe messen':'Measure sharpness','‹ Paar':'‹ Pair','Paar ›':'Pair ›','Zoomstufe (auch + und −)':'Zoom level (also + and −)','Einpassen':'Fit','Schließen':'Close','Metadaten durchsuchen …  (Taste / )':'Search metadata …  (key / )',
 'Öffne einen Ordner mit RAW- oder JPEG-Dateien.':'Open a folder with RAW or JPEG files.','Es werden die in den RAW-Dateien eingebetteten Vorschauen angezeigt, nichts wird entwickelt.':'The previews embedded in the RAW files are shown; nothing is developed.',
-'Zum Vergleich wählen':'Select for comparison','Fotos':'Photos','Menü':'Menu','Ordner (Alternative)':'Folder (alternative)','Tipp: Android liefert manchmal keinen Ordnerinhalt. Probiere „Ordner (Alternative)“ oder „Einzelne Fotos wählen“ und wähle dort alle Bilder aus.':'Tip: Android sometimes returns no folder contents. Try “Folder (alternative)” or “Choose photos individually” and select all images there.','Diagnose':'Diagnostics','Einzelne Fotos wählen':'Choose photos individually','Der Browser hat {f} Dateien und {d} Unterordner geliefert.':'The browser returned {f} files and {d} subfolders.','Beispiele: ':'Examples: ','Tippen für Details':'Tap for details','Dateien: {a} · Aufnahmen: {b}':'Files: {a} · shots: {b}','Ignorierte Dateitypen: {l}':'Ignored file types: {l}','Nicht lesbare Dateien ({n}): {l}':'Unreadable files ({n}): {l}','Ohne Vorschau ({n}):':'Without preview ({n}):',
+'Zum Vergleich wählen':'Select for comparison','Fotos':'Photos','Menü':'Menu','Prüfe Kopie …':'Verifying copy …','Prüfsumme {n}/{t} …':'Checksum {n}/{t} …','Ordner (Alternative)':'Folder (alternative)','Tipp: Android liefert manchmal keinen Ordnerinhalt. Probiere „Ordner (Alternative)“ oder „Einzelne Fotos wählen“ und wähle dort alle Bilder aus.':'Tip: Android sometimes returns no folder contents. Try “Folder (alternative)” or “Choose photos individually” and select all images there.','Einzelne Fotos wählen':'Choose photos individually','Der Browser hat {f} Dateien und {d} Unterordner geliefert.':'The browser returned {f} files and {d} subfolders.','Beispiele: ':'Examples: ','Tippen für Details':'Tap for details','Dateien: {a} · Aufnahmen: {b}':'Files: {a} · shots: {b}','Ignorierte Dateitypen: {l}':'Ignored file types: {l}','Nicht lesbare Dateien ({n}): {l}':'Unreadable files ({n}): {l}','Ohne Vorschau ({n}):':'Without preview ({n}):',
 
 'Duplikate':'Duplicates','Doppelte und ähnliche Bilder finden':'Find duplicates and similar images','Duplikate & ähnliche Bilder':'Duplicates & similar images','Ähnliche Bilder':'Similar images','Identische Dateien':'Identical files','streng':'strict','mittel':'medium','locker':'loose','Suchen':'Search','Alle: Beste behalten':'All: keep best','Vergleichen':'Compare','Beste behalten':'Keep best','Mehr anzeigen':'Show more','Analysiere {n}/{t} …':'Analyzing {n}/{t} …','{g} Gruppen mit {n} Bildern':'{g} groups with {n} images','Keine Duplikate gefunden.':'No duplicates found.','Gruppe {i} · {n} Bilder':'Group {i} · {n} images','Bei {g} Gruppen jeweils das beste Bild behalten und {n} Bilder als Ausschuss markieren?':'Keep the best image in each of {g} groups and mark {n} images as reject?','Fotos wählen':'Choose photos','Abwählen':'Deselect','keine Vorschau':'no preview','Kein Ordner geöffnet':'No folder open','von':'of','gewählt':'selected','Lese Ordner …':'Reading folder …','{n} Dateien gefunden …':'{n} files found …','Lese Aufnahmedaten {n}/{tot} …':'Reading capture data {n}/{tot} …','Kein Bild passt zum Filter.':'No image matches the filter.','Keine Bilddateien gefunden.':'No image files found.',
 '✓ behalten':'✓ keep','? vielleicht':'? maybe','✕ Ausschuss':'✕ reject',' – keine Vorschau lesbar':' – preview not readable','{n} Bilder · Zoom synchron':'{n} images · zoom synced','{n} Bild · Zoom synchron':'{n} image · zoom synced',
@@ -99,7 +98,7 @@ const EN={'Ordner öffnen':'Open folder','Unterordner':'Subfolders','RAW+JPEG zu
 'Für einen Vergleich werden mindestens zwei Bilder gebraucht.':'At least two images are needed for a comparison.','Ordner konnte nicht geöffnet werden: ':'Could not open folder: ',
 'Es sind keine Bilder als Ausschuss markiert (Taste X).':'No images are marked as reject (key X).','Verschieben braucht Chrome oder Edge am Computer mit Ordnerzugriff. Auf dem Smartphone kannst du nur sichten und bewerten.':'Moving requires Chrome or Edge on a computer with folder access. On a phone you can only view and rate.',
 '{a} Bilder ({b} Dateien) in den Ordner „{t}“ verschieben?\nEs wird nichts gelöscht, du kannst alles wiederherstellen.':'Move {a} images ({b} files) to the folder “{t}”?\nNothing is deleted, you can restore everything.','{ok} Dateien verschoben, {er} Fehler.':'{ok} files moved, {er} errors.',
-'Öffne zuerst den Ordner, dessen Papierkorb du wiederherstellen willst.':'Open the folder first whose trash you want to restore.','Für diesen Ordner gibt es nichts wiederherzustellen.':'Nothing to restore for this folder.','{n} Dateien aus „{t}“ an ihren ursprünglichen Ort zurückschieben?':'Move {n} files from “{t}” back to their original location?','Der Papierkorb-Ordner existiert nicht mehr.':'The trash folder no longer exists.','{ok} Dateien wiederhergestellt.':'{ok} files restored.',
+'Öffne zuerst den Ordner, dessen Papierkorb du wiederherstellen willst.':'Open the folder first whose trash you want to restore.','Für diesen Ordner gibt es nichts wiederherzustellen.':'Nothing to restore for this folder.','{n} Dateien aus „{t}“ an ihren ursprünglichen Ort zurückschieben?':'Move {n} files from “{t}” back to their original location?','Der Papierkorb-Ordner existiert nicht mehr.':'The trash folder no longer exists.','{ok} Dateien wiederhergestellt.':'{ok} files restored.','{n} Dateien im Papierkorb ohne Herkunftsangabe wurden nicht angefasst.':'{n} files in the trash without origin information were left untouched.','Schreibzugriff auf den Ordner wurde nicht erteilt. Bitte erlaube ihn im Browser und versuche es erneut.':'Write access to the folder was not granted. Please allow it in the browser and try again.','Fehler: {m}':'Error: {m}','Zugriff verweigert.':'Access denied.','{n} davon unter neuem Namen, weil der ursprüngliche Name schon belegt war. Es wurde nichts überschrieben.':'{n} of them under a new name because the original name was already taken. Nothing was overwritten.','{n} Dateien konnten nicht zurückgeschoben werden und bleiben im Papierkorb.':'{n} files could not be moved back and remain in the trash.',
 'Speichergröße':'File size','Erstelldatum':'Created','Dateidatum (Änderung)':'File date (modified)','Dateiart':'File type','Datei':'File','Pfad':'Path','Geändert':'Modified','Vorschau-Auflösung':'Preview resolution','keine EXIF-Daten lesbar':'no readable EXIF data','Bild':'Image','Vorschaubild (IFD1)':'Preview image (IFD1)','Keine Treffer':'No matches','Keine weiteren Daten':'No further data'};
 const HINT_EN='←→↑↓ image · Space/Enter open · V compare (marked images, otherwise two at a time in order) · Z cycle zoom levels (Shift+Z back) · +/− zoom · Tab switch side · ↑↓ next pair · 1–5 stars · 0 none · Y keep · C maybe · X/Del reject · U undo · Q clear all marks · Shift+1–5 colour · R rotate (Shift+R other way) · K clipping · I metadata with histogram (/ searches) · S measure sharpness (zoom to the spot first) · F fullscreen · Esc back · M marks image for comparison (also circle top left or Ctrl/Shift+click)';
 let LG=null;try{LG=localStorage.getItem('bs.lg')}catch(e){}LG=LG||((navigator.language||'').startsWith('de')?'de':'en');
@@ -113,24 +112,58 @@ function pc(x){x=x-((x>>>1)&0x55555555);x=(x&0x33333333)+((x>>>2)&0x33333333);re
 function dhash(d){const g=[];for(let i=0;i<72;i++)g.push(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]);let hi=0,lo=0,b=0;for(let y=0;y<8;y++)for(let k=0;k<8;k++){const bit=g[y*9+k]>g[y*9+k+1]?1:0;if(b<32)lo=(lo|(bit<<b))>>>0;else hi=(hi|(bit<<(b-32)))>>>0;b++}return[hi,lo]}
 function lapVar(a,cw,ch){const g=new Float32Array(cw*ch);for(let i=0,j=0;i<a.length;i+=4,j++)g[j]=.299*a[i]+.587*a[i+1]+.114*a[i+2];let sum=0,sq=0,n=0;for(let y=1;y<ch-1;y++)for(let xx=1;xx<cw-1;xx++){const j=y*cw+xx,l=4*g[j]-g[j-1]-g[j+1]-g[j-cw]-g[j+cw];sum+=l;sq+=l*l;n++}return n?sq/n-(sum/n)*(sum/n):null}
 function anaCalc(a,clip){const H=new Uint32Array(768),m=clip?new Uint8ClampedArray(a.length):null;for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2];H[r]++;H[256+g]++;H[512+b]++;if(clip){if(r>=251||g>=251||b>=251){m[i]=255;m[i+1]=30;m[i+2]=30;m[i+3]=220}else if(r<=4&&g<=4&&b<=4){m[i]=0;m[i+1]=110;m[i+2]=255;m[i+3]=200}}}return{H:H,m:m}}
-function edgesCalc(ph,i0,i1,th){const n=ph.length/2,out=[];for(let i=i0;i<i1;i++){const a0=ph[2*i],a1=ph[2*i+1];for(let j=i+1;j<n;j++){if(pc(a0^ph[2*j])+pc(a1^ph[2*j+1])<=th)out.push(i,j)}}return Uint32Array.from(out)}
+function degCalc(ph,i0,i1,th){const n=ph.length/2,d=new Uint32Array(n);for(let i=i0;i<i1;i++){const a0=ph[2*i],a1=ph[2*i+1];for(let j=i+1;j<n;j++){if(pc(a0^ph[2*j])+pc(a1^ph[2*j+1])<=th){d[i]++;d[j]++}}}return d}
+/* Gruppen ähnlicher Bilder ohne gespeicherte Nachbarlisten (Speicherbedarf nur proportional zur Bildanzahl):
+   Startbilder in der Reihenfolge ord (meiste Nachbarn zuerst); Kandidaten = noch freie Bilder nah am Startbild, nach Abstand sortiert;
+   ein Kandidat kommt nur in die Gruppe, wenn er zu JEDEM bisherigen Mitglied ähnlich ist. Ergebnis: [Länge, Mitglieder…, Länge, …] */
+function cluCalc(ph,th,ord){const n=ph.length/2,done=new Uint8Array(n),hd=function(a,b){return pc(ph[2*a]^ph[2*b])+pc(ph[2*a+1]^ph[2*b+1])},out=[];let act=Array.from(ord),k=0;
+ for(const sd of ord){if(done[sd])continue;const cs=[];
+  for(const j of act)if(j!==sd&&!done[j]){const d=hd(sd,j);if(d<=th)cs.push(d*n+j)}
+  if(!cs.length){done[sd]=1;continue}cs.sort(function(a,b){return a-b});
+  const m=[sd];for(const c of cs){const j=c%n;let ok=true;for(const x of m)if(hd(j,x)>th){ok=false;break}if(ok)m.push(j)}
+  done[sd]=1;if(m.length>1){for(const x of m)done[x]=1;out.push(m.length);for(const x of m)out.push(x)}
+  if(++k%64==0)act=act.filter(function(j){return!done[j]})}
+ return Uint32Array.from(out)}
 async function fpCalc(f){const n=f.size,seg=async function(o){return new Uint8Array(await f.slice(o,Math.min(n,o+65536)).arrayBuffer())};let h1=2166136261>>>0,h2=5381;
  for(const u of[await seg(0),await seg(Math.max(0,(n>>1)-32768)),await seg(Math.max(0,n-65536))])for(let i=0;i<u.length;i++){h1=Math.imul(h1^u[i],16777619)>>>0;h2=(Math.imul(h2,33)+u[i])>>>0}
  return n+':'+h1.toString(16)+h2.toString(16)}
+const K256=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256Blocks(H,u,off,n,W){for(let i=0;i<n;i++,off+=64){for(let t=0;t<16;t++)W[t]=(u[off+4*t]<<24)|(u[off+4*t+1]<<16)|(u[off+4*t+2]<<8)|u[off+4*t+3];
+ for(let t=16;t<64;t++){const a=W[t-15],b=W[t-2],s0=((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3),s1=((b>>>17)|(b<<15))^((b>>>19)|(b<<13))^(b>>>10);W[t]=(W[t-16]+s0+W[t-7]+s1)|0}
+ let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+ for(let t=0;t<64;t++){const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)),ch=(e&f)^(~e&g),t1=(h+S1+ch+K256[t]+W[t])|0,S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+ H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}}
+async function sha256File(f){const H=new Int32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]),W=new Int32Array(64),CS=4194304,n=f.size;let o=0;
+ while(o+CS<n){sha256Blocks(H,new Uint8Array(await f.slice(o,o+CS).arrayBuffer()),0,CS/64,W);o+=CS}
+ const tail=new Uint8Array(await f.slice(o,n).arrayBuffer()),r=tail.length,pad=(r+9+63)&~63,u=new Uint8Array(pad);u.set(tail);u[r]=0x80;
+ const bits=n*8,dv=new DataView(u.buffer);dv.setUint32(pad-8,Math.floor(bits/4294967296));dv.setUint32(pad-4,bits>>>0);sha256Blocks(H,u,0,pad/64,W);
+ return Array.from(H,function(x){return (x>>>0).toString(16).padStart(8,'0')}).join('')}
 const H={
 ping:async function(){return[1]},
 fp:async function(m){return[await fpCalc(m.f)]},
+sha:async function(m){return[await sha256File(m.f)]},
 dh:async function(m){const bm=await createImageBitmap(m.b,{resizeWidth:64,resizeQuality:'medium'}),c=mkC(9,8),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(bm,0,0,9,8);bm.close();return[dhash(x.getImageData(0,0,9,8).data)]},
 th:async function(m){const bm=await createImageBitmap(m.b,{resizeWidth:m.w,resizeQuality:'low'}),o=m.o||0,sw=o%180?bm.height:bm.width,sh=o%180?bm.width:bm.height,c=mkC(sw,sh),x=c.getContext('2d');x.translate(sw/2,sh/2);x.rotate(o*Math.PI/180);x.drawImage(bm,-bm.width/2,-bm.height/2);bm.close();const out=await createImageBitmap(c);return[out,[out]]},
 ana:async function(m){const bm=await createImageBitmap(m.b,{resizeWidth:1000,resizeQuality:'low'}),cw=bm.width,ch=bm.height,c=mkC(cw,ch),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);bm.close();const r=anaCalc(x.getImageData(0,0,cw,ch).data,m.clip);r.cw=cw;r.ch=ch;return[r,[r.H.buffer].concat(r.m?[r.m.buffer]:[])]},
 sh:async function(m){const bm=await createImageBitmap(m.b),c=mkC(m.cw,m.ch),x=c.getContext('2d',{willReadFrequently:true});x.scale(m.k,m.k);x.translate(-m.x0,-m.y0);x.translate(m.sh[0],m.sh[1]);x.rotate(m.o*Math.PI/180);x.drawImage(bm,0,0);bm.close();return[lapVar(x.getImageData(0,0,m.cw,m.ch).data,m.cw,m.ch)]},
-edges:async function(m){const r=edgesCalc(m.ph,m.i0,m.i1,m.th);return[r,[r.buffer]]}
+deg:async function(m){const r=degCalc(m.ph,m.i0,m.i1,m.th);return[r,[r.buffer]]},
+clu:async function(m){const r=cluCalc(m.ph,m.th,m.ord);return[r,[r.buffer]]}
 };`;
 const WTAIL=";onmessage=async function(e){const d0=e.data;try{const r=await H[d0.t](d0.m);postMessage({id:d0.id,d:r[0]},r[1]||[])}catch(err){postMessage({id:d0.id,err:String(err&&err.message||err)})}}";
-let WK=[],WID=0;const PEND=new Map(),HM=new Function(WSRC+';return H')();
-try{const wu=URL.createObjectURL(new Blob([WSRC+WTAIL],{type:'text/javascript'}));for(let i=0;i<NW;i++){const w=new Worker(wu);w.busy=0;
- w.onmessage=e=>{const{id,d,err}=e.data,q=PEND.get(id);if(!q)return;PEND.delete(id);w.busy--;err?q[1](new Error(err)):q[0](d)};w.onerror=ev=>console.warn('Worker:',ev.message);WK.push(w)}}catch(e){WK=[]}
-function wkRaw(t,m,tr){const w=WK.reduce((a,b)=>b.busy<a.busy?b:a);w.busy++;return new Promise((ok,no)=>{const id=++WID;PEND.set(id,[ok,no]);w.postMessage({id,t,m},tr||[])})}
+let WK=[],WID=0,WCR=0,WU=null;const PEND=new Map(),HM=new Function(WSRC+';return H')();
+function wkSpawn(){const w=new Worker(WU);w.busy=0;
+ w.onmessage=e=>{const{id,d,err}=e.data,q=PEND.get(id);if(!q)return;PEND.delete(id);clearTimeout(q[3]);w.busy=Math.max(0,w.busy-1);err?q[1](new Error(err)):q[0](d)};
+ w.onerror=ev=>{console.warn('Worker:',ev.message);wkDead(w,ev.message||'Worker-Absturz')};
+ w.onmessageerror=()=>wkDead(w,'Worker-Nachricht unlesbar');
+ WK.push(w);return w}
+/* abgestürzten oder hängenden Worker entfernen, seine offenen Aufträge abbrechen (wk() fällt dann auf den Hauptthread zurück) und einen Ersatz starten */
+function wkDead(w,why){const i=WK.indexOf(w);if(i<0)return;WK.splice(i,1);try{w.terminate()}catch(e){}
+ for(const[id,q]of[...PEND])if(q[2]===w){PEND.delete(id);clearTimeout(q[3]);q[1](new Error(why))}
+ if(++WCR<=5){try{wkSpawn()}catch(e){}}}
+try{WU=URL.createObjectURL(new Blob([WSRC+WTAIL],{type:'text/javascript'}));for(let i=0;i<NW;i++)wkSpawn()}catch(e){WK.forEach(w=>{try{w.terminate()}catch(_){}});WK=[]}
+function wkRaw(t,m,tr){if(!WK.length)return Promise.reject(new Error('Kein Worker'));const w=WK.reduce((a,b)=>b.busy<a.busy?b:a);
+ return new Promise((ok,no)=>{const id=++WID;w.busy++;const q=[ok,no,w,setTimeout(()=>wkDead(w,'Zeitüberschreitung im Worker'),90000)];PEND.set(id,q);
+  try{w.postMessage({id,t,m},tr||[])}catch(e){PEND.delete(id);clearTimeout(q[3]);w.busy=Math.max(0,w.busy-1);no(e)}})}
 const WREADY=WK.length?Promise.race([wkRaw('ping',{}).then(()=>true),new Promise(r=>setTimeout(()=>r(false),3000))]).catch(()=>false):Promise.resolve(false);
 async function wk(t,m,tr){if(await WREADY){try{return await wkRaw(t,m,tr)}catch(e){}}return(await HM[t](m))[0]}
 function showEmpty(){const e=$('empty');if(e&&!hasFolder)e.replaceChildren(T('Öffne einen Ordner mit RAW- oder JPEG-Dateien.'),document.createElement('br'),T('Es werden die in den RAW-Dateien eingebetteten Vorschauen angezeigt, nichts wird entwickelt.'))}
@@ -145,11 +178,63 @@ function applyLang(){document.documentElement.lang=LG;const w=document.createTre
 
 const RAW=new Set('nef cr2 cr3 arw dng raf rw2 orf pef srw rwl sr2 srf 3fr kdc dcr mrw erf raw gpr'.split(' ')),EXT=new Set([...RAW,'jpg','jpeg','png','webp']);
 const TR='_BayerSelect_Papierkorb',COL={red:'#e5534b',yellow:'#d9a441',green:'#3fb950',blue:'#4a8df0',purple:'#a371f7'},CN=['red','yellow','green','blue','purple'];
-let all=[],view=[],cur=0,sel=new Set(),rootH=null,rootName='',P=[],fp=0,V={s:0,u:.5,v:.5},urls=[],L=[],pos=0,CL=0;
-let RT={};try{RT=JSON.parse(localStorage.getItem('bs.r')||'{}')}catch(e){}
-const Z={s:0,c:'',t:''},R=it=>RT[it.key]||Z,logGet=()=>{try{return JSON.parse(localStorage.getItem('bs.log')||'[]')}catch(e){return[]}};
+let all=[],view=[],cur=0,sel=new Set(),rootH=null,rootName='',rootKey='',P=[],fp=0,V={s:0,u:.5,v:.5},urls=[],L=[],pos=0,CL=0;
+let RT={};
+/* ---------- Bewertungen in IndexedDB (DB „BayerSelect“, Store „r“, ein Eintrag je Bild-Schlüssel) ----------
+   Alte Bewertungen aus localStorage („bs.r“) werden beim ersten Start einmalig übernommen und danach dort gelöscht.
+   Ist IndexedDB nicht verfügbar, wird wie bisher localStorage benutzt. */
+let rdb=null,rdbWarn=0;
+const idbP=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),
+txDone=t=>new Promise((ok,no)=>{t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||new Error('IndexedDB abort'))}),
+rLegacy=()=>{try{const o=JSON.parse(localStorage.getItem('bs.r')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}},
+rLsSave=()=>{try{localStorage.setItem('bs.r',JSON.stringify(RT))}catch(e){rFail(e)}},
+rFail=e=>{console.warn('Bewertung nicht gespeichert:',e);if(!rdbWarn++)alert(T('Bewertungen konnten nicht gespeichert werden: ')+(e&&e.message||e))};
+async function rOpen(){if(!window.indexedDB)throw new Error('kein IndexedDB');
+ const q=indexedDB.open('BayerSelect',2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('r'))d.createObjectStore('r');if(!d.objectStoreNames.contains('roots'))d.createObjectStore('roots',{keyPath:'id'})};
+ const db=await idbP(q);db.onversionchange=()=>db.close();return db}
+const rtReady=(async()=>{let got={};
+ try{rdb=await rOpen();
+  const t=rdb.transaction('r','readonly'),st=t.objectStore('r'),[ks,vs]=await Promise.all([idbP(st.getAllKeys()),idbP(st.getAll())]);
+  ks.forEach((k,i)=>got[k]=vs[i]);
+  /* Migration: nur Schlüssel übernehmen, die in IndexedDB noch fehlen */
+  const old=rLegacy(),add=Object.keys(old).filter(k=>!(k in got));
+  if(add.length){const w=rdb.transaction('r','readwrite'),ws=w.objectStore('r');for(const k of add){ws.put(old[k],k);got[k]=old[k]}await txDone(w)}
+  if(localStorage.getItem('bs.r')!==null)localStorage.removeItem('bs.r');
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ }catch(e){console.warn('IndexedDB nicht nutzbar, verwende localStorage:',e);rdb=null;got=rLegacy()}
+ /* bereits in dieser Sitzung vergebene Bewertungen haben Vorrang */
+ for(const k in got)if(!(k in RT))RT[k]=got[k]})();
+/* ---------- Ordneridentität ----------
+   Jeder per Ordnerauswahl geöffnete Ordner bekommt eine eigene ID; sein Ordner-Handle wird in IndexedDB gespeichert und
+   beim nächsten Öffnen per isSameEntry() wiedererkannt. Schlüssel: "/<ID>/<Pfad><Datei>". Ein Ordnername allein kann nie mit „/“
+   beginnen, daher keine Verwechslung mit alten Schlüsseln "<Ordnername>/…". Ohne Handle (Dateiauswahl, Smartphone) oder ohne
+   IndexedDB bleibt es beim Ordnernamen. */
+async function rootIdOf(h){if(!rdb||!h||!h.isSameEntry)return h?h.name:'';
+ try{const all0=await idbP(rdb.transaction('roots','readonly').objectStore('roots').getAll());
+  for(const x of all0){try{if(x.h&&await x.h.isSameEntry(h))return'/'+x.id}catch(e){}}
+  const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+  const t=rdb.transaction('roots','readwrite');t.objectStore('roots').put({id,h,name:h.name,seit:Date.now()});await txDone(t);
+  /* Migration: alte Bewertungen "<Ordnername>/…" gehen an den ersten neu erkannten Ordner dieses Namens über (und nur an ihn) */
+  const pre=h.name+'/',nk='/'+id+'/',mv=Object.keys(RT).filter(k=>k.startsWith(pre)),ch=[];
+  for(const k of mv){const n2=nk+k.slice(pre.length);if(!(n2 in RT))RT[n2]=RT[k];delete RT[k];ch.push(k,n2)}
+  if(ch.length)rSave(ch);return'/'+id}
+ catch(e){console.warn('Ordner-ID nicht verfügbar, verwende Ordnernamen:',e);return h.name}}
+function rSave(keys){if(!rdb)return rLsSave();
+ try{const t=rdb.transaction('r','readwrite'),st=t.objectStore('r');for(const k of keys)k in RT?st.put(RT[k],k):st.delete(k);txDone(t).catch(rFail)}catch(e){rFail(e)}}
+const Z={s:0,c:'',t:''},R=it=>RT[it.key]||Z,logGet=()=>{let raw=null;try{raw=localStorage.getItem('bs.log');const a=JSON.parse(raw||'[]');if(Array.isArray(a))return a;throw 0}catch(e){try{if(raw)localStorage.setItem('bs.log.bak',raw)}catch(_){}return[]}};
+/* Wiederherstellungsprotokoll: Einträge einzeln und nach erneutem Lesen schreiben (nie das ganze Array überschreiben), zusätzlich als Datei im Papierkorb-Ordner */
+const lk=x=>x.i||[x.r,x.p,x.n,x.t].join('\0'),mergeLog=(a,b)=>{const m=new Map();for(const x of[...a,...b])if(!m.has(lk(x)))m.set(lk(x),x);return[...m.values()]},
+logSet=a=>localStorage.setItem('bs.log',JSON.stringify(a)),
+logPut=e=>{const c=logGet(),j=c.findIndex(x=>lk(x)===lk(e));j<0?c.push(e):c[j]=e;logSet(c)},
+logDel=e=>logSet(logGet().filter(x=>lk(x)!==lk(e))),MF='_BayerSelect_Protokoll.json';
+const HK='Herkunft/';
+/* Papierkorb-Struktur: neue Einträge liegen unter Herkunft/<Originalpfad>/<Datei> – die Herkunft steckt im Ordnerpfad und überlebt damit auch einen Absturz, bei dem das Protokoll im localStorage nicht mehr geschrieben wurde */
+async function dirAt(b,p,c){let d=b;for(const s of String(p||'').split('/').filter(Boolean))d=await d.getDirectoryHandle(s,c?{create:true}:undefined);return d}
+async function scanTrash(d,pre=''){const out=[];try{for await(const[n,h]of d.entries()){if(h.kind==='directory')out.push(...await scanTrash(h,pre+n+'/'));else if(!(pre===''&&n===MF))out.push({tp:pre,t:n})}}catch(e){console.warn(e)}return out}
+async function mfRead(tr){try{const a=JSON.parse(await(await(await tr.getFileHandle(MF)).getFile()).text());return Array.isArray(a)?a:[]}catch(e){return[]}}
+async function mfSave(tr,list){try{const w=await(await tr.getFileHandle(MF,{create:true})).createWritable();await w.write(JSON.stringify(list));await w.close();return true}catch(e){console.warn(e);return false}}
 function setR(its,p){for(const it of its){const r={...R(it),...p};if(!r.s&&!r.c&&!r.t&&!r.o)delete RT[it.key];else RT[it.key]=r;tile(it)}
- try{localStorage.setItem('bs.r',JSON.stringify(RT))}catch(e){}capts();stat();if(P.length)lay();if('o' in p)for(const it of its)if(it.done)th(it)}
+ rSave(its.map(it=>it.key));capts();stat();if(P.length)lay();if('o' in p)for(const it of its)if(it.done)th(it)}
 const ro=it=>((((it.info&&it.info.or)||0)+(R(it).o||0))%360+360)%360;
 const rot=(its,d)=>its.forEach(it=>setR([it],{o:((R(it).o||0)+d+360)%360}));
 /* ---------- Vorschau-Extraktion (eingebettetes JPEG) ---------- */
@@ -190,7 +275,14 @@ async function tiff(f,rd0){
   return g32(d,c*12)}
  try{let o=g32(h,4),n=0;while(o&&n++<3)o=await ifd(o,0,0)}catch(e){}
  C.sort((a,b)=>b[1]-a[1]);
- for(const[o,l]of C){if(!o||o+l>f.size||l<2000)continue;if(new DataView(await f.slice(o,o+2).arrayBuffer()).getUint16(0)==0xffd8)return{blob:f.slice(o,o+l,'image/jpeg'),info:I}}
+ const sofDims=u=>{let p=2;while(p+9<u.length){if(u[p]!=255){p++;continue}const m=u[p+1];if(m>=0xc0&&m<=0xcf&&m!=0xc4&&m!=0xc8&&m!=0xcc)return[(u[p+7]<<8)|u[p+8],(u[p+5]<<8)|u[p+6]];if(m==0xda)break;p+=2+((u[p+2]<<8)|u[p+3])}return null};
+ const head=async(o,l)=>new Uint8Array(await f.slice(o,o+Math.min(l,16384)).arrayBuffer()),cs=C.filter(([o,l])=>o&&o+l<=f.size&&l>=2000);
+ for(let i=0;i<cs.length;i++){const[o,l]=cs[i],u=await head(o,l);if(u[0]!=255||u[1]!=216)continue;
+  const r={blob:f.slice(o,o+l,'image/jpeg'),info:I};
+  if(l>300000){let ph=null;for(const[o2,l2]of cs.slice(i+1).reverse()){const u2=await head(o2,l2);if(u2[0]!=255||u2[1]!=216)continue;const d=sofDims(u2);if(!d)continue;const e=Math.max(d[0],d[1]);
+    if(e>=320){r.tb=f.slice(o2,o2+l2,'image/jpeg');r.tbe=e;ph=null;break}if(e>=96)ph=[o2,l2,e]}
+   if(!r.tb&&ph){r.tb=f.slice(ph[0],ph[0]+ph[1],'image/jpeg');r.tbe=ph[2]}}
+  return r}
  return RG.length?{rgb:RG.sort((a,b)=>b.w*b.h-a.w*a.h)[0],info:I}:null}
 async function rgbBlob(f,g){const n=g.w*g.h*3,buf=new Uint8Array(n);let p=0;
  for(let k=0;k<g.os.length&&p<n;k++){const u=new Uint8Array(await f.slice(g.os[k],g.os[k]+Math.min(g.ls[k],n-p)).arrayBuffer());buf.set(u,p);p+=u.length}
@@ -218,16 +310,24 @@ async function walk(d,path,out,rec){for await(const[n,h]of d.entries()){
  let f=null;for(let k=0;k<3&&!f;k++){try{f=await h.getFile()}catch(e){await new Promise(r=>setTimeout(r,200))}}
  if(f)out.push({name:n,path,ext,h,dir:d,size:f.size,mod:f.lastModified});else SC.bad.push(n);
  if(out.length%50==0)$('info').textContent=TT('{n} Dateien gefunden …',{n:out.length})}}
-async function load(h){SC={ign:{},bad:[],err:{},seen:0,dirs:0,names:[]};rootH=h;rootName=h.name;const out=[];$('info').textContent=T('Lese Ordner …');try{SC.perm=await h.queryPermission({mode:'read'});if(SC.perm!=='granted')SC.perm=await h.requestPermission({mode:'read'})}catch(e){SC.perm='?'}
+async function load(h){await rtReady;rootKey=await rootIdOf(h);SC={ign:{},bad:[],err:{},seen:0,dirs:0,names:[]};rootH=h;rootName=h.name;const out=[];$('info').textContent=T('Lese Ordner …');try{SC.perm=await h.queryPermission({mode:'read'});if(SC.perm!=='granted')SC.perm=await h.requestPermission({mode:'read'})}catch(e){SC.perm='?'}
  try{await walk(h,'',out,$('rec').checked)}catch(e){SC.werr=String(e&&e.message||e)}
  build(out)}
+async function needW(){if(await ensureW())return true;alert(T('Schreibzugriff auf den Ordner wurde nicht erteilt. Bitte erlaube ihn im Browser und versuche es erneut.'));return false}
+const guardRun=fn=>async()=>{if(guardRun.b)return;guardRun.b=1;try{await fn()}catch(e){console.warn(e);alert(TT('Fehler: {m}',{m:String(e&&e.message||e)}));try{stat()}catch(_){}}finally{guardRun.b=0}};
+addEventListener('unhandledrejection',e=>{console.warn(e.reason);const n=e.reason&&e.reason.name;if(n==='NotAllowedError'||n==='SecurityError'){try{$('info').textContent=T('Zugriff verweigert.')}catch(_){}}});
 async function ensureW(){try{if(await rootH.queryPermission({mode:'readwrite'})==='granted')return true;return await rootH.requestPermission({mode:'readwrite'})==='granted'}catch(e){return false}}
-function loadFiles(fs){SC={ign:{},bad:[],err:{},seen:0,dirs:0,names:[]};rootH=null;rootName=(fs[0]?.webkitRelativePath||'').split('/')[0]||T('Fotos');const rec=$('rec').checked,out=[];
+async function loadFiles(fs){await rtReady;SC={ign:{},bad:[],err:{},seen:0,dirs:0,names:[]};rootH=null;rootName=(fs[0]?.webkitRelativePath||'').split('/')[0]||T('Fotos');rootKey=rootName;const rec=$('rec').checked,out=[];
  for(const f of fs){SC.seen++;if(SC.names.length<6)SC.names.push(f.name);const rp=f.webkitRelativePath,p=rp?rp.split('/').slice(1):[f.name],n=p.pop(),ext=n.split('.').pop().toLowerCase();
   if(!EXT.has(ext)){SC.ign[ext]=(SC.ign[ext]||0)+1;continue}if((!rec&&p.length)||p.includes(TR))continue;out.push({name:n,path:p.length?p.join('/')+'/':'',ext,file:f,size:f.size,mod:f.lastModified})}build(out)}
-function build(out){hasFolder=1;$('bar').classList.remove('mo');const g=new Map(),grp=$('grp').checked;
+function build(out){hasFolder=1;for(const o of turls){try{URL.revokeObjectURL(o.turl)}catch(_){}}turls.clear();q=[];vm=[];G.scrollTop=0;$('bar').classList.remove('mo');const g=new Map(),grp=$('grp').checked;
  for(const e of out){const k=e.path+(grp?e.name.slice(0,e.name.lastIndexOf('.')).toLowerCase():e.name);if(!g.has(k))g.set(k,[]);g.get(k).push(e)}
- all=[...g.values()].map(fs=>{fs.sort((a,b)=>RAW.has(b.ext)-RAW.has(a.ext));const m=fs[0];return{files:fs,main:m,name:m.name,ext:m.ext,mod:m.mod,key:rootName+'/'+m.path+m.name}});
+ /* RAW+JPEG: nur genau eine RAW-Datei mit genau einer JPEG-Datei (.jpg/.jpeg) gleichen Namens verbinden.
+    Alles andere (PNG, WebP, mehrere RAWs, mehrere JPEGs) bleibt ein eigenes Bild – die Zuordnung wäre nicht eindeutig. */
+ const JPG=new Set(['jpg','jpeg']),gs=[];
+ for(const fs of g.values()){const rw=fs.filter(e=>RAW.has(e.ext)),jp=fs.filter(e=>JPG.has(e.ext));
+  if(rw.length==1&&jp.length==1){gs.push([rw[0],jp[0]]);for(const e of fs)if(e!==rw[0]&&e!==jp[0])gs.push([e])}else for(const e of fs)gs.push([e])}
+ all=gs.map(fs=>{const m=fs[0];return{files:fs,main:m,name:m.name,ext:m.ext,mod:m.mod,key:rootKey+'/'+m.path+m.name}});
  sel.clear();cur=0;render()}
 /* ---------- Galerie ---------- */
 const FL={'':()=>1,u:r=>!r.t&&!r.s,k:r=>r.t=='k',m:r=>r.t=='m',x:r=>r.t=='x',nx:r=>r.t!='x',s3:r=>r.s>=3};
@@ -239,20 +339,62 @@ let metaRun=0;
 async function ensureMeta(){if(metaRun)return;const todo=all.filter(it=>it.info===undefined&&!it.mt),tot=todo.length;if(!tot)return;metaRun=1;let n=0;
  const w=async()=>{while(todo.length){const it=todo.shift();it.mt=1;try{await preview(it)}catch(e){it.info=null}if(++n%25==0)$('info').textContent=TT('Lese Aufnahmedaten {n}/{tot} …',{n,tot})}};
  await Promise.all(Array.from({length:NW},w));metaRun=0;render()}
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);q.push(e.target._it);pump()}},{root:G,rootMargin:'400px'});
-let q=[],run=0;
-function pump(){while(run<NW*2&&q.length){const it=q.pop();run++;th(it).finally(()=>{run--;pump()})}}
-async function th(it){try{const pv=await preview(it),bm=await wk('th',{b:await pvBlob(it),o:ro(it),w:320}),c=it.tile.querySelector('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);bm.close();it.done=1}catch(e){it.tile.classList.add('err');it.tile.title=String(e&&e.message||e);SC.err[it.name]=String(e&&e.message||e);clearTimeout(window._st);window._st=setTimeout(stat,400);it.done=1}}
-function mk(it){if(!it.tile){const t=document.createElement('div');t.className='t';t.innerHTML='<canvas></canvas><b class="s" title="'+T('Zum Vergleich wählen')+'"></b><div class="n"></div><span class="ext"></span>';t._it=it;t.querySelector('.ext').textContent=it.files.map(f=>f.ext.replace('jpeg','jpg').toUpperCase()).join('+');it.tile=t;tile(it)}
- if(!it.done)io.observe(it.tile);return it.tile}
+/* ---------- Virtuelles Raster: nur sichtbare Kacheln (plus Puffer) existieren im DOM ---------- */
+const TMAX=2500,VB=1.5,turls=new Set(),vsT=document.createElement('div'),vsB=document.createElement('div');
+vsT.style.cssText=vsB.style.cssText='grid-column:1/-1;pointer-events:none';
+let vm=[],vm0=0,vcols=0,vanc=0,vraf=0,vfix=0,q=[],run=0;
+function pump(){while(run<NW*2&&q.length){const it=q.pop();it.qd=0;if(it.done||!it.tile)continue;run++;th(it).finally(()=>{run--;pump()})}}
+/* Vorschau als kleines JPEG-Blob merken, damit Kacheln beim Zurückscrollen sofort wieder da sind */
+function setThumb(it,b){if(it.turl)URL.revokeObjectURL(it.turl);it.turl=URL.createObjectURL(b);it.terr=null;turls.delete(it);turls.add(it);
+ if(it.tile){it.tile.querySelector('img').src=it.turl;it.tile.classList.remove('err');it.tile.removeAttribute('title')}
+ if(turls.size>TMAX)for(const o of turls){if(turls.size<=TMAX)break;if(o.tile)continue;turls.delete(o);URL.revokeObjectURL(o.turl);o.turl=null;o.done=0}}
+async function th(it){try{const pv=await preview(it),put=async bm=>{const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);bm.close();
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!b)throw Error('Vorschau konnte nicht gespeichert werden');setThumb(it,b)};
+ if(pv.tb){await put(await wk('th',{b:pv.tb,o:ro(it),w:320}));if(pv.tbe>=320){it.done=1;return}}
+ await put(await wk('th',{b:await pvBlob(it),o:ro(it),w:320}));it.done=1}catch(e){const m=String(e&&e.message||e);it.terr=m;if(it.tile){it.tile.classList.add('err');it.tile.title=m}SC.err[it.name]=m;clearTimeout(window._st);window._st=setTimeout(stat,400);it.done=1}}
+function mk(it,i){if(!it.tile){const t=document.createElement('div');t.className='t';t.innerHTML='<img alt="" draggable="false"><b class="s" title="'+T('Zum Vergleich wählen')+'"></b><div class="n"></div><span class="ext"></span>';t._it=it;t.querySelector('.ext').textContent=it.files.map(f=>f.ext.replace('jpeg','jpg').toUpperCase()).join('+');it.tile=t;
+  if(it.turl)t.querySelector('img').src=it.turl;if(it.terr){t.classList.add('err');t.title=it.terr}tile(it);t.classList.toggle('sel',sel.has(it));t.classList.toggle('cur',i==cur)}
+ return it.tile}
+function vgeom(){const cs=getComputedStyle(G),pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0,pt=parseFloat(cs.paddingTop)||0,pb=parseFloat(cs.paddingBottom)||0,gap=parseFloat(cs.rowGap)||0,cg=parseFloat(cs.columnGap)||0;
+ const tk=cs.gridTemplateColumns.split(' ').filter(x=>/^[\d.]+px$/.test(x));let cols,tw;
+ if(tk.length){cols=tk.length;tw=parseFloat(tk[0])}else{const ts=parseFloat(G.style.getPropertyValue('--ts'))||(innerWidth<=760?104:180),w=G.clientWidth-pl-pr;cols=Math.max(1,Math.floor((w+cg)/(ts+cg)));tw=(w-(cols-1)*cg)/cols}
+ /* feste Kachelhöhe (3:2, auf 1/64 px gerundet), unabhängig vom Kachelinhalt: Grundlage für die exakte Spacer-Berechnung */
+ const th=Math.floor(tw*2/3*64)/64;if(G._ar!==th){G._ar=th;G.style.setProperty('--th',th+'px')}return{cols,pt,pb,gap,th,rh:th+gap}}
+function vupd(force){vraf=0;
+ if(!view.length){if(force||vm.length){vm=[];vcols=0;G.replaceChildren(emptyEl())}return}
+ const g=vgeom(),n=view.length,R=Math.ceil(n/g.cols);let want=null;
+ if(vcols&&g.cols!==vcols){want=g.pt+Math.floor(vanc/g.cols)*g.rh;G.scrollTop=want}
+ vcols=g.cols;const top=Math.max(0,G.scrollTop-g.pt),vh=G.clientHeight;vanc=Math.min(n-1,Math.floor(top/g.rh)*g.cols);
+ const r0=Math.max(0,Math.floor((top-vh*VB)/g.rh)),r1=Math.min(R-1,Math.floor((top+vh*(1+VB))/g.rh)),i0=r0*g.cols,i1=Math.min(n-1,(r1+1)*g.cols-1),
+  hT=r0?r0*g.rh-g.gap:0,hB=r1<R-1?(R-1-r1)*g.rh-g.gap:0;
+ if(!force&&want===null&&vm0===i0&&vm.length===i1-i0+1&&vm[0]===view[i0]&&vm[vm.length-1]===view[i1]){vsT.style.height=hT+'px';vsB.style.height=hB+'px';return}
+ const nv=view.slice(i0,i1+1),ns=new Set(nv);
+ for(const it of vm)if(!ns.has(it)&&it.tile){it.tile.remove();it.tile=null}
+ vm=nv;vm0=i0;const kids=[];
+ if(hT){vsT.style.height=hT+'px';kids.push(vsT)}for(let k=0;k<nv.length;k++)kids.push(mk(nv[k],i0+k));if(hB){vsB.style.height=hB+'px';kids.push(vsB)}
+ let c=G.firstChild;for(const k of kids){if(c===k)c=c.nextSibling;else G.insertBefore(k,c)}while(c){const nx=c.nextSibling;c.remove();c=nx}
+ if(want!==null)G.scrollTop=want;
+ /* Vorschauen der Mitte zuerst erzeugen (q ist ein Stapel: zuletzt eingefügt = zuerst dran) */
+ const ci=Math.floor((top+vh/2)/g.rh)*g.cols+(g.cols>>1),need=[];
+ for(let k=0;k<nv.length;k++){const it=nv[k];if(!it.done&&!it.qd)need.push([i0+k,it])}
+ need.sort((x,y)=>Math.abs(y[0]-ci)-Math.abs(x[0]-ci));for(const[,it]of need){it.qd=1;q.push(it)}
+ pump();
+ if(!vfix){const g2=vgeom();if(Math.abs(g2.rh-g.rh)>.5){vfix=1;try{vupd(true)}finally{vfix=0}}}}
+function vsched(){if(!vraf)vraf=requestAnimationFrame(()=>vupd())}
+/* Kachel i in den sichtbaren Bereich holen (wie scrollIntoView nearest, funktioniert auch für nicht eingehängte Kacheln) */
+function vshow(i){if(i<0||i>=view.length)return;const g=vgeom(),y0=g.pt+Math.floor(i/g.cols)*g.rh,y1=y0+g.th,vh=G.clientHeight,st=G.scrollTop;
+ if(y0<st)G.scrollTop=Math.max(0,y0-g.pt);else if(y1>st+vh)G.scrollTop=y1-vh+g.pb;vupd()}
+G.addEventListener('scroll',vsched,{passive:true});if(window.ResizeObserver)new ResizeObserver(vsched).observe(G);addEventListener('resize',vsched);
 function tile(it){const t=it.tile;if(!t)return;const r=R(it);t.classList.toggle('k',r.t=='k');t.classList.toggle('m',r.t=='m');t.classList.toggle('x',r.t=='x');
  const n=t.querySelector('.n');n.innerHTML='';const a=document.createElement('span');a.textContent=it.name+(it.files.length>1?' +'+(it.files.length-1):'');
  const b=document.createElement('span');if(r.c){const i=document.createElement('i');i.style.background=COL[r.c];b.append(i)}
  b.append('★'.repeat(r.s)+({k:' ✓',m:' ?',x:' ✕'}[r.t]||''));n.append(a,b)}
 function render(){const f=FL[$('flt').value];view=all.filter(it=>f(R(it))).sort(SO[$('sort').value]);if($('rev').checked)view.reverse();if('efat'.includes($('sort').value))ensureMeta();
  if(cur>=view.length)cur=Math.max(0,view.length-1);
- G.replaceChildren(...(view.length?view.map(mk):[emptyEl()]));paint();stat()}
-function paint(){view.forEach((it,i)=>{it.tile.classList.toggle('sel',sel.has(it));it.tile.classList.toggle('cur',i==cur)});stat();$('gb').style.display=COARSE&&sel.size?'flex':'none';$('gn').textContent=sel.size+' '+T('gewählt')}
+ vupd(true);paint()}
+let pc0=-1;
+function paintCur(){const a=view[pc0],b=view[cur];if(a&&a.tile)a.tile.classList.remove('cur');if(b&&b.tile)b.tile.classList.add('cur');pc0=cur}
+function paint(){pc0=cur;for(let k=0;k<vm.length;k++){const it=vm[k],t=it.tile;if(t){t.classList.toggle('sel',sel.has(it));t.classList.toggle('cur',vm0+k==cur)}}stat();$('gb').style.display=COARSE&&sel.size?'flex':'none';$('gn').textContent=sel.size+' '+T('gewählt')}
 function emptyEl(){const d=document.createElement('div');d.id='empty';
  if(all.length)d.append(T('Kein Bild passt zum Filter.'));
  else{d.append(T('Keine Bilddateien gefunden.'));const q=document.createElement('p');q.textContent=TT('Der Browser hat {f} Dateien und {d} Unterordner geliefert.',{f:SC.seen,d:SC.dirs})+(SC.names.length?' '+T('Beispiele: ')+SC.names.join(', '):'')+(SC.werr?' ('+SC.werr+')':'');d.append(q);
@@ -260,7 +402,7 @@ function emptyEl(){const d=document.createElement('div');d.id='empty';
   const b0=document.createElement('button');b0.textContent=T('Ordner (Alternative)');b0.onclick=()=>$('fi').click();d.append(b0);
   const b=document.createElement('button');b.textContent=T('Einzelne Fotos wählen');b.onclick=()=>$('ff').click();d.append(b)}
  return d}
-function stat(){const c=t=>all.filter(it=>R(it).t==t).length;$('info').textContent=all.length?`${view.length} ${T('von')} ${all.length}${sel.size?' · '+sel.size+' '+T('gewählt'):''} · ✓ ${c('k')} · ? ${c('m')} · ✕ ${c('x')}`:T('Kein Ordner geöffnet');const w=Object.values(SC.ign).reduce((a,b)=>a+b,0)+SC.bad.length+Object.keys(SC.err).length;if(all.length&&w){$('info').textContent+=' · ⚠ '+w;$('info').title=T('Tippen für Details')}}
+function stat(){const cc={k:0,m:0,x:0};for(const it of all){const t=R(it).t;if(t in cc)cc[t]++}const c=t=>cc[t];$('info').textContent=all.length?`${view.length} ${T('von')} ${all.length}${sel.size?' · '+sel.size+' '+T('gewählt'):''} · ✓ ${c('k')} · ? ${c('m')} · ✕ ${c('x')}`:T('Kein Ordner geöffnet');const w=Object.values(SC.ign).reduce((a,b)=>a+b,0)+SC.bad.length+Object.keys(SC.err).length;if(all.length&&w){$('info').textContent+=' · ⚠ '+w;$('info').title=T('Tippen für Details')}}
 function infoDetail(){if(!hasFolder)return;const ig=Object.entries(SC.ign).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'.'+k+' ×'+v).join(', '),er=Object.entries(SC.err).slice(0,8).map(([k,v])=>k+' ('+v+')').join('\n'),ne=Object.keys(SC.err).length;
  alert([TT('Dateien: {a} · Aufnahmen: {b}',{a:all.reduce((n,it)=>n+it.files.length,0),b:all.length}),ig&&TT('Ignorierte Dateitypen: {l}',{l:ig}),SC.bad.length&&TT('Nicht lesbare Dateien ({n}): {l}',{n:SC.bad.length,l:SC.bad.slice(0,8).join(', ')}),ne&&TT('Ohne Vorschau ({n}):',{n:ne})+'\n'+er].filter(Boolean).join('\n\n'))}
 $('info').onclick=infoDetail;
@@ -347,7 +489,7 @@ async function showInfo(){const ip=$('ip');ip.style.display=IN?'block':'none';if
  rows.forEach(r=>add(T(r.g),r.n,tv(r.v)));IR={top,rest:[...gr.values()].flat()};renderInfo()}
 function setInfo(v){IN=v;$('bi').classList.toggle('on',!!IN);document.querySelectorAll('[data-a="i"]').forEach(b=>b.classList.toggle('on',!!IN));showInfo()}
 function togInfo(){setInfo(!IN)}
-function foc(){P.forEach((p,k)=>p.box.classList.toggle('f',k==fp));if(P[fp]){cur=P[fp].i;paint()}$('oi').textContent=TT(P.length>1?'{n} Bilder · Zoom synchron':'{n} Bild · Zoom synchron',{n:P.length});if(IN)showInfo()}
+function foc(){P.forEach((p,k)=>p.box.classList.toggle('f',k==fp));if(P[fp]){cur=P[fp].i;paintCur()}$('oi').textContent=TT(P.length>1?'{n} Bilder · Zoom synchron':'{n} Bild · Zoom synchron',{n:P.length});if(IN)showInfo()}
 function capts(){P.forEach(capt)}
 function capt(p){const it=view[p.i];if(!it)return;const r=R(it);p.cp.textContent=[(sel.has(it)?'◆ ':'')+it.name,fmt(p.info),shTxt(p),'★'.repeat(r.s)+T({k:'✓ behalten',m:'? vielleicht',x:'✕ Ausschuss'}[r.t]||'')+(r.c?' ●'+r.c:'')].filter(Boolean).join('  ·  ')}
 async function loadPane(p){const it=view[p.i];p.info=null;p.img.style.visibility='hidden';capt(p);metaOf(it).catch(()=>{});
@@ -381,15 +523,15 @@ function stepZ(d){const c=V.s||0;if(d>0)setZ(ZS.find(x=>x>c+1e-6)||ZS[ZS.length-
 const ZC=[0,1,1.25,1.5,1.75,2,3,4];
 function cycZ(d){let i=0;if(V.s){let b=1e9;ZC.forEach((z,n)=>{if(z&&Math.abs(z-V.s)<b){b=Math.abs(z-V.s);i=n}})}setZ(ZC[(i+d+ZC.length)%ZC.length])}
 function tz(){if(V.s)V.s=0;else{V.s=1;V.u=V.v=.5}lay()}
-function closeOv(){OV.style.display='none';P=[];if(COARSE||innerWidth<=760)setInfo(0);if(document.fullscreenElement)document.exitFullscreen();view[cur]?.tile.scrollIntoView({block:'nearest'});paint()}
+function closeOv(){OV.style.display='none';P=[];if(COARSE||innerWidth<=760)setInfo(0);if(document.fullscreenElement)document.exitFullscreen();vshow(cur);paintCur()}
 $('bi').onclick=togInfo;$('iq').oninput=renderInfo;$('iq').onkeydown=e=>{if(e.key=='Escape'){e.target.blur();e.stopPropagation()}};$('bcl').onclick=tgl;$('bsh').onclick=measure;$('zs').onchange=e=>{if(e.target.value!=='')setZ(+e.target.value);e.target.value=''};addEventListener('change',e=>{if(e.target.tagName=='SELECT')e.target.blur()});$('pbk').onclick=()=>step(-1);$('pfw').onclick=()=>step(1);$('cmp').onclick=cmp;addEventListener('click',e=>{if(e.target.tagName=='BUTTON')e.target.blur()});$('cl').onclick=closeOv;$('rot').onclick=$('rotg').onclick=()=>rot(tg(),90);
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const s=P[fp]?P[fp].i:cur,n=+b.dataset.n,a=[];for(let k=0;k<n&&s+k<view.length;k++)a.push(s+k);showPanes(a)});
 addEventListener('resize',()=>P.length&&lay());new ResizeObserver(()=>P.length&&lay()).observe(PN);
 /* ---------- Tastatur ---------- */
 const open=()=>OV.style.display=='flex',tg=()=>open()?[view[P[fp]?.i]].filter(Boolean):sel.size?[...sel]:view[cur]?[view[cur]]:[];
 function nav(d){if(open()){const p=P[fp];if(!p)return;const i=Math.min(Math.max(p.i+d,0),view.length-1);if(i==p.i)return;p.i=i;loadPane(p);foc();return}
- cur=Math.min(Math.max(cur+d,0),view.length-1);paint();view[cur]?.tile.scrollIntoView({block:'nearest'})}
-function cols(){const t=G.querySelectorAll('.t');if(!t.length)return 1;let n=0;for(const x of t){if(x.offsetTop!=t[0].offsetTop)break;n++}return n}
+ cur=Math.min(Math.max(cur+d,0),view.length-1);paintCur();vshow(cur)}
+function cols(){return vgeom().cols}
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
  const k=e.key.toLowerCase(),dg=/^Digit([0-5])$/.exec(e.code);
  if($('dp').style.display=='flex'){if(k=='escape')$('dp').style.display='none';return}
@@ -413,42 +555,80 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
  if(k=='q'){const t=tg();setR(t,{s:0,c:'',t:''});t.forEach(it=>sel.delete(it));paint();capts();return}
  if(k=='y')setR(tg(),{t:'k'});else if(k=='c')setR(tg(),{t:'m'});else if(k=='x'||k=='delete')setR(tg(),{t:'x'});else if(k=='u')setR(tg(),{t:''})});
 /* ---------- Ausschuss / Papierkorb (nur Verschieben, nie Löschen) ---------- */
-const has=async(d,n)=>{try{await d.getFileHandle(n);return true}catch(e){return false}};
-async function uniq(d,n){let m=n,i=0;const k=n.lastIndexOf('.'),b=k<0?n:n.slice(0,k),x=k<0?'':n.slice(k);while(await has(d,m))m=`${b}_${++i}${x}`;return m}
-async function mv(h,sd,sn,dd,dn){const nn=await uniq(dd,dn);
+async function reserve(d,dn,skip){const k=dn.lastIndexOf('.'),b=k<0?dn:dn.slice(0,k),x=k<0?'':dn.slice(k);
+ for(let i=0;i<10000;i++){const m=i?b+'_'+i+x:dn;if(skip.has(m))continue;
+  try{await d.getFileHandle(m)}catch(e){if(e.name==='NotFoundError')return m;if(e.name==='TypeMismatchError')continue;throw e}}
+ throw Error('Kein freier Name')}
+async function mv(h,sd,sn,dd,dn,pre){const skip=new Set();let nn=await reserve(dd,dn,skip);
+ if(pre)await pre(nn);
  if(h.move){try{await h.move(dd,nn);return nn}catch(e){}}
- const s=await h.getFile(),nh=await dd.getFileHandle(nn,{create:true}),w=await nh.createWritable();await w.write(s);await w.close();
- if((await nh.getFile()).size!==s.size){await dd.removeEntry(nn);throw Error('Größe stimmt nicht')}
- await sd.removeEntry(sn);return nn}
-$('trash').onclick=async()=>{const rej=all.filter(it=>R(it).t=='x');
+ const s=await h.getFile();
+ for(let t=0;t<10;t++){nn=await reserve(dd,dn,skip);if(pre)await pre(nn);const nh=await dd.getFileHandle(nn,{create:true});
+  if((await nh.getFile()).size>0){skip.add(nn);continue}
+  try{const w=await nh.createWritable();await w.write(s);await w.close();
+   const d=await nh.getFile();if(d.size!==s.size)throw Error('Größe stimmt nicht');
+   $('info').textContent=T('Prüfe Kopie …')+' '+dn;
+   const[a,b]=await Promise.all([wk('sha',{f:s}),wk('sha',{f:d})]);if(!a||a!==b)throw Error('Prüfsumme stimmt nicht')}
+  catch(e){try{await dd.removeEntry(nn)}catch(_){}throw e}
+  await sd.removeEntry(sn);return nn}
+ throw Error('Kein freier Name')}
+$('trash').onclick=guardRun(async()=>{const rej=all.filter(it=>R(it).t=='x');
  if(!rej.length)return alert(T('Es sind keine Bilder als Ausschuss markiert (Taste X).'));
- if(!rootH)return alert(T('Verschieben braucht Chrome oder Edge am Computer mit Ordnerzugriff. Auf dem Smartphone kannst du nur sichten und bewerten.'));if(!await ensureW())return;
+ if(!rootH)return alert(T('Verschieben braucht Chrome oder Edge am Computer mit Ordnerzugriff. Auf dem Smartphone kannst du nur sichten und bewerten.'));if(!await needW())return;
  if(!confirm(TT('{a} Bilder ({b} Dateien) in den Ordner „{t}“ verschieben?\nEs wird nichts gelöscht, du kannst alles wiederherstellen.',{a:rej.length,b:rej.reduce((n,i)=>n+i.files.length,0),t:TR})))return;
- const tr=await rootH.getDirectoryHandle(TR,{create:true}),L=logGet();let ok=0,er=0;
- for(const it of rej)for(const f of it.files){try{const t=await mv(f.h,f.dir,f.name,tr,f.name);L.push({r:rootH.name,p:f.path,n:f.name,t});localStorage.setItem('bs.log',JSON.stringify(L));ok++}catch(e){er++;console.warn(e)}}
- alert(TT('{ok} Dateien verschoben, {er} Fehler.',{ok,er}));await load(rootH)};
-$('rest').onclick=async()=>{if(!rootH)return alert(T('Öffne zuerst den Ordner, dessen Papierkorb du wiederherstellen willst.'));if(!await ensureW())return;
- const L=logGet(),mine=L.filter(x=>x.r==rootH.name);if(!mine.length)return alert(T('Für diesen Ordner gibt es nichts wiederherzustellen.'));
+ const tr=await rootH.getDirectoryHandle(TR,{create:true});let ok=0,er=0;
+ try{for(const it of rej)for(const f of it.files){const e={i:Date.now().toString(36)+Math.random().toString(36).slice(2,8),r:rootH.name,p:f.path,n:f.name,t:'',tp:HK+f.path};
+  try{const td=await dirAt(tr,e.tp,true);await mv(f.h,f.dir,f.name,td,f.name,async nn=>{e.t=nn;try{logPut(e)}catch(err){if(!await mfSave(tr,mergeLog(await mfRead(tr),[e])))throw err}});ok++}
+  catch(err){er++;console.warn(err);if(e.t){let src=false;try{await f.dir.getFileHandle(f.name);src=true}catch(x){}if(src){try{logDel(e)}catch(_){}}}}}}
+ finally{try{await mfSave(tr,mergeLog(await mfRead(tr),logGet().filter(x=>x.r===rootH.name)))}catch(_){}}
+ alert(TT('{ok} Dateien verschoben, {er} Fehler.',{ok,er}));await load(rootH)});
+$('rest').onclick=guardRun(async()=>{if(!rootH)return alert(T('Öffne zuerst den Ordner, dessen Papierkorb du wiederherstellen willst.'));if(!await needW())return;
+ let tr=null;try{tr=await rootH.getDirectoryHandle(TR)}catch(e){}
+ const known=mergeLog(logGet().filter(x=>x.r==rootH.name),tr?await mfRead(tr):[]).filter(x=>x.r==rootH.name),kk=x=>(x.tp||'')+'\0'+x.t,have=new Set(known.map(kk));
+ /* Dateien im Papierkorb, deren Protokolleintrag fehlt (z. B. nach Absturz oder gelöschtem Browserspeicher): Herkunft aus dem Ordnerpfad ableiten */
+ const scan=tr?await scanTrash(tr):[],orph=scan.filter(f=>f.tp.startsWith(HK)&&!have.has(f.tp+'\0'+f.t)).map(f=>({i:'o:'+f.tp+f.t,r:rootH.name,p:f.tp.slice(HK.length),n:f.t,t:f.t,tp:f.tp})),
+  flat=scan.filter(f=>!f.tp.startsWith(HK)&&!have.has(kk(f))).length,mine=[...known,...orph];
+ const fl=flat?'\n'+TT('{n} Dateien im Papierkorb ohne Herkunftsangabe wurden nicht angefasst.',{n:flat}):'';
+ if(!mine.length)return alert(T('Für diesen Ordner gibt es nichts wiederherzustellen.')+fl);
  if(!confirm(TT('{n} Dateien aus „{t}“ an ihren ursprünglichen Ort zurückschieben?',{n:mine.length,t:TR})))return;
- let tr;try{tr=await rootH.getDirectoryHandle(TR)}catch(e){return alert(T('Der Papierkorb-Ordner existiert nicht mehr.'))}
- const rest=L.filter(x=>x.r!=rootH.name);let ok=0;
- for(const x of mine){try{let d=rootH;for(const s of x.p.split('/').filter(Boolean))d=await d.getDirectoryHandle(s);await mv(await tr.getFileHandle(x.t),tr,x.t,d,x.n);ok++}catch(e){rest.push(x)}}
- localStorage.setItem('bs.log',JSON.stringify(rest));alert(TT('{ok} Dateien wiederhergestellt.',{ok}));await load(rootH)};
+ if(!tr)return alert(T('Der Papierkorb-Ordner existiert nicht mehr.'));
+ let ok=0,rn=0;const left=[];
+ for(const x of mine){try{let d=rootH;for(const s of x.p.split('/').filter(Boolean))d=await d.getDirectoryHandle(s);
+   const td=await dirAt(tr,x.tp,false);let th;
+   try{th=await td.getFileHandle(x.t)}catch(er){
+    /* Datei nicht im Papierkorb, aber am Originalort vorhanden: der Eintrag ist ein Überbleibsel eines abgebrochenen Verschiebens und wird verworfen */
+    if(er&&er.name==='NotFoundError'){let ex=false;try{await d.getFileHandle(x.n);ex=true}catch(_){}if(ex){try{logDel(x)}catch(_){}continue}}throw er}
+   const nn=await mv(th,td,x.t,d,x.n);if(nn!==x.n)rn++;ok++;try{logDel(x)}catch(_){}}catch(e){left.push(x);console.warn(e)}}
+ await mfSave(tr,left);
+ alert(TT('{ok} Dateien wiederhergestellt.',{ok})+(rn?'\n'+TT('{n} davon unter neuem Namen, weil der ursprüngliche Name schon belegt war. Es wurde nichts überschrieben.',{n:rn}):'')+(left.length?'\n'+TT('{n} Dateien konnten nicht zurückgeschoben werden und bleiben im Papierkorb.',{n:left.length}):'')+fl);await load(rootH)});
 /* ---------- Start ---------- */
-async function fpOf(it){it.fp=await wk('fp',{f:await getF(it.main)})}
-async function hashOf(it){const pv=await preview(it);it.ph=await wk('dh',{b:await pvBlob(it)})}
+async function fpOf(it){try{it.fp=await wk('fp',{f:await getF(it.main)})}catch(e){it.fp=null}}
+async function shaOf(it){try{it.sha=await wk('sha',{f:await getF(it.main)})}catch(e){it.sha=null}}
+async function hashOf(it){try{const pv=await preview(it);it.ph=await wk('dh',{b:await pvBlob(it)})}catch(e){it.ph=null}}
 let DG=[],dpRun=0,dpN=0;
-async function dupPrep(mode){const todo=all.filter(it=>mode=='x'?it.fp===undefined:it.ph===undefined),tot=todo.length;let n=0;
- const w=async()=>{while(todo.length){const it=todo.shift();try{await(mode=='x'?fpOf(it):hashOf(it))}catch(e){if(mode=='x')it.fp=null;else it.ph=null}if(++n%20==0)$('dpi').textContent=TT('Analysiere {n}/{t} …',{n,t:tot})}};
-
+async function dupPool(list,fn,label){const todo=list.slice(),tot=todo.length;let n=0;
+ const w=async()=>{while(todo.length){await fn(todo.shift());if(++n%5==0)$('dpi').textContent=TT(label,{n,t:tot})}};
  await Promise.all(Array.from({length:NW*2},w))}
-async function dupGroups(mode,th){const its=all.filter(it=>mode=='x'?it.fp:it.ph),par=its.map((_,i)=>i),f=i=>{while(par[i]!=i){par[i]=par[par[i]];i=par[i]}return i};
- if(mode=='x'){const m=new Map();its.forEach((it,i)=>{const a=m.get(it.fp);if(a==null)m.set(it.fp,i);else par[f(i)]=f(a)})}
+async function dupPrep(mode){
+ if(mode=='x'){const bs=new Map();for(const it of all){const k=it.main.size;if(!bs.has(k))bs.set(k,[]);bs.get(k).push(it)}
+  const c1=[...bs.values()].filter(g=>g.length>1).flat();
+  await dupPool(c1.filter(it=>it.fp===undefined),fpOf,'Analysiere {n}/{t} …');
+  const bf=new Map();for(const it of c1){if(!it.fp)continue;const k=it.main.size+':'+it.fp;if(!bf.has(k))bf.set(k,[]);bf.get(k).push(it)}
+  await dupPool([...bf.values()].filter(g=>g.length>1).flat().filter(it=>it.sha===undefined),shaOf,'Prüfsumme {n}/{t} …')}
+ else await dupPool(all.filter(it=>it.ph===undefined),hashOf,'Analysiere {n}/{t} …')}
+async function dupGroups(mode,th){const its=all.filter(it=>mode=='x'?it.sha:it.ph),par=its.map((_,i)=>i),f=i=>{while(par[i]!=i){par[i]=par[par[i]];i=par[i]}return i};
+ if(mode=='x'){const m=new Map();its.forEach((it,i)=>{const a=m.get(it.sha);if(a==null)m.set(it.sha,i);else par[f(i)]=f(a)})}
  else{const n=its.length,ph=new Uint32Array(2*n);its.forEach((it,i)=>{ph[2*i]=it.ph[0];ph[2*i+1]=it.ph[1]});
   const tot=n*(n-1)/2,cn=Math.max(1,Math.min(n,NW*3)),jobs=[];let i0=0,acc=0;
   for(let i=0;i<n;i++){acc+=n-1-i;if(acc>=tot/cn*(jobs.length+1)||i==n-1){jobs.push([i0,i+1]);i0=i+1}}
-  const rs=await Promise.all(jobs.map(([a,b])=>wk('edges',{ph,i0:a,i1:b,th})));
-  for(const e of rs)for(let k=0;k<e.length;k+=2)par[f(e[k+1])]=f(e[k])}
+  /* Schritt 1 (parallel): nur die Zahl ähnlicher Nachbarn je Bild zählen – keine Paarlisten im Speicher */
+  const rs=await Promise.all(jobs.map(([a,b])=>wk('deg',{ph,i0:a,i1:b,th}))),dg=new Uint32Array(n);
+  for(const r of rs)for(let i=0;i<n;i++)dg[i]+=r[i];
+  /* Schritt 2: Gruppen bilden (im Worker, Abstände werden bei Bedarf neu berechnet) */
+  const ord=Uint32Array.from([...Array(n).keys()].filter(i=>dg[i]).sort((a,b)=>dg[b]-dg[a]||a-b));
+  const fl=ord.length?await wk('clu',{ph,th,ord}):new Uint32Array(0),out=[];
+  for(let k=0;k<fl.length;){const L=fl[k++];out.push(Array.from(fl.subarray(k,k+L),x=>its[x]));k+=L}
+  return out.sort((a,b)=>b.length-a.length)}
  const g=new Map();its.forEach((it,i)=>{const r=f(i);if(!g.has(r))g.set(r,[]);g.get(r).push(it)});return[...g.values()].filter(x=>x.length>1).sort((a,b)=>b.length-a.length)}
 const bestOf=g=>g.slice().sort((a,b)=>(R(b).t=='k')-(R(a).t=='k')||R(b).s-R(a).s||(R(a).t=='x')-(R(b).t=='x')||b.main.size-a.main.size||SO.n(a,b))[0];
 function dupRef(){document.querySelectorAll('#dpl .dc').forEach(c=>{const t=R(c._it).t;c.classList.toggle('k',t=='k');c.classList.toggle('x',t=='x')})}
@@ -461,7 +641,7 @@ function dupGroup(g,i){const d=document.createElement('div');d.className='dg';co
 function dupShow(more){const l=$('dpl');if(!more){l.replaceChildren();dpN=0}const nx=DG.slice(dpN,dpN+30).map((g,k)=>dupGroup(g,dpN+k));dpN+=nx.length;const o=l.querySelector('.dm');if(o)o.remove();l.append(...nx);
  if(dpN<DG.length){const b=document.createElement('button');b.className='dm';b.textContent=T('Mehr anzeigen');b.onclick=()=>dupShow(1);l.append(b)}dupRef()}
 async function dupGo(){if(dpRun)return;dpRun=1;const mode=$('dpm').value;$('dpi').textContent='…';
- try{await dupPrep(mode);DG=await dupGroups(mode,+$('dps').value);const n=DG.reduce((a,g)=>a+g.length,0);$('dpi').textContent=DG.length?TT('{g} Gruppen mit {n} Bildern',{g:DG.length,n}):T('Keine Duplikate gefunden.');dupShow()}catch(e){$('dpi').textContent=String(e.message||e)}dpRun=0}
+ try{await dupPrep(mode);DG=await dupGroups(mode,+$('dps').value);const n=DG.reduce((a,g)=>a+g.length,0);$('dpi').textContent=DG.length?TT('{g} Gruppen mit {n} Bildern',{g:DG.length,n})+(mode=='x'?' · SHA-256':''):T('Keine Duplikate gefunden.');dupShow()}catch(e){$('dpi').textContent=String(e.message||e)}dpRun=0}
 function dupAll(){if(!DG.length)return;const bs=DG.map(bestOf),ot=DG.flatMap((g,i)=>g.filter(x=>x!==bs[i]));
  if(!confirm(TT('Bei {g} Gruppen jeweils das beste Bild behalten und {n} Bilder als Ausschuss markieren?',{g:DG.length,n:ot.length})))return;setR(bs,{t:'k'});setR(ot,{t:'x'});dupRef()}
 function dupCmp(g){$('flt').value='';render();const ix=g.map(it=>view.indexOf(it)).filter(i=>i>=0).sort((a,b)=>a-b);if(ix.length<2)return;L=ix;pos=0;$('dp').style.display='none';showPanes(L.slice(0,COARSE?2:Math.min(4,ix.length)),true)}
@@ -473,7 +653,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.datase
 $('open').onclick=async()=>{if(window.showDirectoryPicker&&!COARSE){try{await load(await showDirectoryPicker({mode:'read'}))}catch(e){if(e.name!='AbortError')alert(T('Ordner konnte nicht geöffnet werden: ')+e.message)}}else if(NOFS)$('ff').click();else $('fi').click()};
 $('fi').onchange=e=>{const fs=[...e.target.files];e.target.value='';loadFiles(fs)};
 $('sort').onchange=$('flt').onchange=$('rev').onchange=render;
-$('sz').oninput=e=>G.style.setProperty('--ts',e.target.value+'px');
+$('sz').oninput=e=>{G.style.setProperty('--ts',e.target.value+'px');vupd(true)};
 $('lg').onclick=()=>{LG=LG=='en'?'de':'en';try{localStorage.setItem('bs.lg',LG)}catch(e){}applyLang()};
 applyLang();
 </script></body></html>
